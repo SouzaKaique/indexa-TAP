@@ -1,0 +1,152 @@
+<div class="app-container">
+  <div class="card-panel">
+
+    <!-- LISTA -->
+    <ng-container *ngIf="view === 'list'">
+      <div class="text-center mb-4">
+        <img src="assets/images/Logo.png" alt="indexa" class="logo mb-3">
+        <img src="assets/images/img1.png" alt="Organize seus contatos" class="hero-image mb-2">
+        <h5 class="fw-bold">
+          <span class="text-primary">Organize, conecte,</span>
+          <span class="text-warning">simplifique!</span>
+        </h5>
+      </div>
+
+      <input type="text" class="form-control mb-3" placeholder="Digite para buscar" [(ngModel)]="searchTerm">
+
+      <div class="text-center mb-4">
+        <button class="btn btn-outline-primary btn-sm" (click)="showAddForm()">
+          <i class="bi bi-plus-square me-1"></i>Criar novo contato
+        </button>
+      </div>
+
+      <div *ngFor="let group of groupedContacts" class="mb-3">
+        <h6 class="text-primary border-bottom pb-1">{{ group.letter }}</h6>
+        <div *ngFor="let contact of group.contacts" class="d-flex justify-content-between align-items-center flex-wrap py-2 gap-2">
+          <div class="d-flex align-items-center" role="button" (click)="showProfile(contact)">
+            <span class="avatar-circle me-2"><i class="bi bi-person-fill"></i></span>
+            <span>{{ contact.name }}</span>
+          </div>
+          <div class="d-flex align-items-center">
+            <small class="text-muted me-3">{{ contact.phone }}</small>
+            <button class="btn btn-sm btn-link text-primary p-0 me-2" (click)="showEditForm(contact)">
+              <i class="bi bi-pencil-square"></i>
+            </button>
+            <button class="btn btn-sm btn-link text-danger p-0" (click)="deleteContact(contact.id)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p *ngIf="groupedContacts.length === 0" class="text-center text-muted">Nenhum contato encontrado.</p>
+    </ng-container>
+
+    <!-- ADICIONAR / EDITAR -->
+    <ng-container *ngIf="view === 'add' || view === 'edit'">
+      <a href="javascript:void(0)" class="text-decoration-none" (click)="cancel()">
+        <i class="bi bi-arrow-left me-1"></i>Voltar
+      </a>
+
+      <div class="text-center my-3">
+        <img src="assets/images/Logo.png" alt="indexa" class="logo mb-3">
+        <img src="assets/images/img2.png" alt="Adicionar contato" class="hero-image mb-2">
+        <h5 class="text-primary fw-bold">{{ view === 'edit' ? 'Editar contato' : 'Adicionar contato' }}</h5>
+      </div>
+
+      <form (ngSubmit)="saveContact()">
+        <div class="text-center mb-3">
+          <div class="upload-box mx-auto">
+            <i class="bi bi-plus-lg d-block mb-1"></i>
+            Adicione a imagem do contato
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Nome</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control" placeholder="Digite o nome do contato" [(ngModel)]="newContact.name" name="name" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Número</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+            <input type="tel" class="form-control" placeholder="Digite o número do telefone" [(ngModel)]="newContact.phone" name="phone" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">E-mail</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" class="form-control" placeholder="Insira o endereço de e-mail do contato" [(ngModel)]="newContact.email" name="email">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Aniversário</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+            <input type="date" class="form-control" [(ngModel)]="newContact.birthday" name="birthday">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Redes sociais</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-globe"></i></span>
+            <input type="url" class="form-control" placeholder="Adicione a URL da página" [(ngModel)]="newContact.social" name="social">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Observações</label>
+          <textarea class="form-control" rows="3" placeholder="Coloque observações nesse espaço." [(ngModel)]="newContact.notes" name="notes"></textarea>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+          <button type="button" class="btn btn-outline-primary" (click)="cancel()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar contato</button>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- PERFIL -->
+    <ng-container *ngIf="view === 'profile' && selectedContact">
+      <a href="javascript:void(0)" class="text-decoration-none" (click)="backToList()">
+        <i class="bi bi-arrow-left me-1"></i>Voltar
+      </a>
+
+      <div class="text-center my-3">
+        <img src="assets/images/Logo.png" alt="indexa" class="logo mb-3">
+        <img src="assets/images/img3.png" alt="Perfil do contato" class="hero-image mb-2">
+        <h5 class="text-primary fw-bold">Perfil do contato</h5>
+      </div>
+
+      <div class="profile-box p-3">
+        <div class="d-flex align-items-center mb-3">
+          <span class="avatar-circle-lg me-3"><i class="bi bi-person-fill"></i></span>
+          <strong class="text-primary">{{ selectedContact.name }}</strong>
+        </div>
+        <hr>
+        <p><i class="bi bi-telephone me-1"></i><strong>Número</strong><br>{{ selectedContact.phone }}</p>
+        <p><i class="bi bi-envelope me-1"></i><strong>Email</strong><br>{{ selectedContact.email || '-' }}</p>
+        <p><i class="bi bi-calendar-event me-1"></i><strong>Data de nascimento</strong><br>{{ selectedContact.birthday || '-' }}</p>
+        <p><i class="bi bi-globe me-1"></i><strong>Redes sociais</strong><br>{{ selectedContact.social || '-' }}</p>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end mt-3">
+          <button class="btn btn-outline-primary" (click)="deleteContact(selectedContact.id)">
+            <i class="bi bi-trash me-1"></i>Excluir contato
+          </button>
+          <button class="btn btn-primary" (click)="showEditForm(selectedContact)">
+            <i class="bi bi-pencil-square me-1"></i>Editar
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</div>
